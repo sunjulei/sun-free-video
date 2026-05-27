@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "免费视频观看",
+  "version": "1.0",
+  "description": "在爱奇艺等网站提供免费观看入口",
+  "content_scripts": [
+    {
+      "matches": ["*://*.iqiyi.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": []
+}

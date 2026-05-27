@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>免费视频播放</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      font-family: -apple-system, "Microsoft YaHei", sans-serif;
+      color: #fff;
+    }
+    .player-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      padding: 0 16px;
+      position: relative;
+    }
+    iframe {
+      width: 100%;
+      height: 100vh;
+      border: none;
+      border-radius: 8px;
+      background: #000;
+    }
+    .loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 18px;
+      color: #aaa;
+    }
+    .error {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 18px;
+      color: #ff6b6b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="player-wrap">
+    <div class="loading" id="loading">正在获取播放地址...</div>
+    <iframe id="player" style="display:none" allowfullscreen></iframe>
+    <div class="error" id="error" style="display:none"></div>
+  </div>
+  <script>
+    const videoUrl = "{{ video_url }}";
+    const loading = document.getElementById("loading");
+    const errorEl = document.getElementById("error");
+    const iframe = document.getElementById("player");
+
+    if (!videoUrl) {
+      loading.style.display = "none";
+      errorEl.style.display = "block";
+      errorEl.textContent = "未检测到视频地址";
+    } else {
+      fetch("/api/get-player-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: videoUrl }),
+      })
+        .then((res) => {
+          if (!res.ok) throw new Error("服务响应异常: " + res.status);
+          return res.json();
+        })
+        .then((data) => {
+          if (data.player_url) {
+            iframe.src = data.player_url;
+            iframe.style.display = "block";
+            loading.style.display = "none";
+          } else {
+            throw new Error(data.error || "未获取到播放地址");
+          }
+        })
+        .catch((err) => {
+          loading.style.display = "none";
+          errorEl.style.display = "block";
+          errorEl.textContent = "获取失败: " + err.message;
+        });
+    }
+  </script>
+</body>
+</html>
